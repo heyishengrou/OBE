@@ -1,0 +1,12 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h3>成绩导入 - {{ course.name }}</h3>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="mb-3">
+    <input class="form-control" type="file" name="file" required>
+  </div>
+  <button class="btn btn-primary">导入</button>
+</form>
+<p class="text-muted mt-3">Excel 表头固定：学号 | 姓名 | 考核项名称 | 得分 | 满分</p>
+{% endblock %}

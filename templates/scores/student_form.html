@@ -1,0 +1,20 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h3>新增学生</h3>
+<form method="post">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">学号</label>
+    <input class="form-control" name="student_no" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">姓名</label>
+    <input class="form-control" name="name" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">班级</label>
+    <input class="form-control" name="class_name">
+  </div>
+  <button class="btn btn-primary">保存</button>
+</form>
+{% endblock %}

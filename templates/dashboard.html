@@ -1,0 +1,10 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h3>系统概览</h3>
+<div class="row">
+  <div class="col-md-3"><div class="card"><div class="card-body">课程数：{{ course_count }}</div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body">目标数：{{ goal_count }}</div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body">考核项：{{ assessment_count }}</div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body">学生数：{{ student_count }}</div></div></div>
+</div>
+{% endblock %}

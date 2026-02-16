@@ -1,0 +1,44 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h3>课程配置：{{ course.name }}</h3>
+<div class="mb-3">
+  <a class="btn btn-outline-primary btn-sm" href="/courses/{{ course.id }}/goals/create/">新增目标</a>
+  <a class="btn btn-outline-primary btn-sm" href="/courses/{{ course.id }}/assessments/create/">新增考核项</a>
+  <a class="btn btn-outline-primary btn-sm" href="/courses/{{ course.id }}/mappings/create/">新增映射</a>
+  <a class="btn btn-outline-success btn-sm" href="/scores/import/{{ course.id }}/">成绩导入</a>
+  <a class="btn btn-outline-warning btn-sm" href="/scores/calculate/{{ course.id }}/">计算达成度</a>
+  <a class="btn btn-outline-secondary btn-sm" href="/reports/course/{{ course.id }}/">查看报表</a>
+</div>
+<h5>课程目标</h5>
+<ul>
+  {% for g in goals %}
+    <li>{{ g.code }} - {{ g.name }}{% if g.threshold_override %}（阈值 {{ g.threshold_override }}%）{% endif %}</li>
+  {% empty %}
+    <li>暂无目标</li>
+  {% endfor %}
+</ul>
+<h5>考核项</h5>
+<ul>
+  {% for a in assessments %}
+    <li>{{ a.name }}（{{ a.get_type_display }}，满分 {{ a.full_score }}）</li>
+  {% empty %}
+    <li>暂无考核项</li>
+  {% endfor %}
+</ul>
+<h5>映射关系</h5>
+<table class="table">
+  <thead><tr><th>目标</th><th>考核项</th><th>权重</th><th></th></tr></thead>
+  <tbody>
+    {% for m in mappings %}
+      <tr>
+        <td>{{ m.goal.code }}</td>
+        <td>{{ m.assessment.name }}</td>
+        <td>{{ m.weight }}%</td>
+        <td><a class="text-danger" href="/courses/mappings/{{ m.id }}/delete/">删除</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">暂无映射</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

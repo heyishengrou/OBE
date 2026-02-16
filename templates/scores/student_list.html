@@ -1,0 +1,22 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+  <h3>学生列表</h3>
+  <a class="btn btn-primary" href="/scores/students/create/">新增学生</a>
+</div>
+<table class="table mt-3">
+  <thead><tr><th>学号</th><th>姓名</th><th>班级</th><th></th></tr></thead>
+  <tbody>
+    {% for s in students %}
+      <tr>
+        <td>{{ s.student_no }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.class_name }}</td>
+        <td><a href="/scores/students/{{ s.id }}/attainment/">达成度</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">暂无学生</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

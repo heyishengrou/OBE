@@ -1,0 +1,24 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h3>新增改进方案</h3>
+<form method="post">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">课程目标</label>
+    <select class="form-select" name="goal_id" required>
+      {% for g in goals %}
+        <option value="{{ g.id }}">{{ g.course.name }} - {{ g.code }} {{ g.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">学期</label>
+    <input class="form-control" name="term" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">改进内容</label>
+    <textarea class="form-control" name="content" rows="4" required></textarea>
+  </div>
+  <button class="btn btn-primary">保存</button>
+</form>
+{% endblock %}
