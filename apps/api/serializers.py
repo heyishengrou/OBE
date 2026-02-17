@@ -1,6 +1,6 @@
-from rest_framework import serializers
+﻿from rest_framework import serializers
 
-from apps.courses.models import Assessment, Course, CourseGoal, Mapping
+from apps.courses.models import Assessment, Course, CourseGoal, GoalContentMapping, Mapping, TeachingContent
 from apps.improvements.models import ImprovementPlan
 from apps.scores.models import Attainment, Student
 from apps.users.models import User
@@ -21,7 +21,13 @@ class CourseSerializer(serializers.ModelSerializer):
 class CourseGoalSerializer(serializers.ModelSerializer):
     class Meta:
         model = CourseGoal
-        fields = ["id", "course", "code", "name", "threshold_override"]
+        fields = ["id", "course", "code", "name", "goal_type", "parent", "threshold_override"]
+
+
+class TeachingContentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TeachingContent
+        fields = ["id", "course", "title", "description"]
 
 
 class AssessmentSerializer(serializers.ModelSerializer):
@@ -34,6 +40,12 @@ class MappingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Mapping
         fields = ["id", "goal", "assessment", "weight"]
+
+
+class GoalContentMappingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GoalContentMapping
+        fields = ["id", "goal", "content"]
 
 
 class StudentSerializer(serializers.ModelSerializer):

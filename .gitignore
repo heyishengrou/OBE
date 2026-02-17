@@ -1,33 +1,75 @@
-﻿# Python
+﻿# ========================== Python 通用 ==========================
+# 字节码文件
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
+*.pyc
+# 数据库文件
 *.sqlite3
 *.db
+# 日志文件
 *.log
+logs/
+# 环境变量
 *.env
 .env
 .env.*
+!.env.example  # 保留示例环境文件（可选）
+# 虚拟环境
 .venv/
 venv/
+env/
+ENV/
 
-# Django
-media/
+# ========================== Django 专属 ==========================
+# 静态文件收集目录
 staticfiles/
+# 媒体文件（用户上传）
+media/
+# Django 迁移备份（若有）
+migrations/backup/
 
-# Node
+# ========================== Node/前端 ==========================
+# 依赖目录（全局+前端目录，避免重复）
 node_modules/
-dist/
-
-# Frontend
 frontend/node_modules/
+# 构建产物
+dist/
 frontend/dist/
+# vite 临时目录
+frontend/.vite/
+# npm 缓存/日志
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# IDE
+# ========================== IDE/编辑器 ==========================
+# JetBrains 系列（PyCharm/IDEA）
 .idea/
+# VSCode
 .vscode/
+*.code-workspace
+# Vim
+*.swp
+*.swo
+# Sublime
+*.sublime-*
 
-# OS
+# ========================== 系统文件 ==========================
+# Mac
 .DS_Store
+# Windows
 Thumbs.db
+Desktop.ini
+*.tmp
+*.temp
+# Linux
+*.swp
+.Trash-*
+
+# ========================== 项目自定义忽略 ==========================
+
+
+# 前端静态资源缓存（若有）
+frontend/src/assets/cache/

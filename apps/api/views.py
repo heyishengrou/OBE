@@ -1,10 +1,17 @@
-from django.conf import settings
+﻿from django.conf import settings
 from django.db.models import Avg
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 
-from apps.courses.models import Assessment, Course, CourseGoal, Mapping
+from apps.courses.models import (
+    Assessment,
+    Course,
+    CourseGoal,
+    GoalContentMapping,
+    Mapping,
+    TeachingContent,
+)
 from apps.improvements.models import ImprovementPlan
 from apps.scores.importers import ExcelScoreImporter
 from apps.scores.models import Attainment, Student
@@ -16,9 +23,11 @@ from .serializers import (
     AttainmentSerializer,
     CourseGoalSerializer,
     CourseSerializer,
+    GoalContentMappingSerializer,
     ImprovementPlanSerializer,
     MappingSerializer,
     StudentSerializer,
+    TeachingContentSerializer,
     UserSerializer,
 )
 
@@ -59,10 +68,52 @@ class CourseViewSet(viewsets.ModelViewSet):
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         return Response({"message": "导入成功", "count": count})
 
+    @action(detail=True, methods=["get"])
+    def mapping_check(self, request, pk=None):
+        course = self.get_object()
+        goals = course.goals.all()
+        mapped_goal_ids = set(
+            Mapping.objects.filter(goal__course=course).values_list("goal_id", flat=True)
+        ) | set(
+            GoalContentMapping.objects.filter(goal__course=course).values_list("goal_id", flat=True)
+        )
+        unmapped = goals.exclude(id__in=mapped_goal_ids)
+        return Response(
+            {
+                "unmapped_goals": [
+                    {"id": g.id, "code": g.code, "name": g.name} for g in unmapped
+                ]
+            }
+        )
+
+    @action(detail=True, methods=["get"])
+    def mapping_export(self, request, pk=None):
+        course = self.get_object()
+        rows = ["类型,目标编码,目标名称,关联对象,权重"]
+        for m in GoalContentMapping.objects.filter(goal__course=course).select_related(
+            "goal", "content"
+        ):
+            rows.append(f"教学内容,{m.goal.code},{m.goal.name},{m.content.title},")
+        for m in Mapping.objects.filter(goal__course=course).select_related("goal", "assessment"):
+            rows.append(f"考核项,{m.goal.code},{m.goal.name},{m.assessment.name},{m.weight}")
+        return Response({"csv": "\n".join(rows)})
+
 
 class CourseGoalViewSet(viewsets.ModelViewSet):
     queryset = CourseGoal.objects.all().order_by("-id")
     serializer_class = CourseGoalSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        course = self.request.query_params.get("course")
+        if course:
+            qs = qs.filter(course_id=course)
+        return qs
+
+
+class TeachingContentViewSet(viewsets.ModelViewSet):
+    queryset = TeachingContent.objects.all().order_by("-id")
+    serializer_class = TeachingContentSerializer
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -87,6 +138,18 @@ class AssessmentViewSet(viewsets.ModelViewSet):
 class MappingViewSet(viewsets.ModelViewSet):
     queryset = Mapping.objects.all().order_by("-id")
     serializer_class = MappingSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        course = self.request.query_params.get("course")
+        if course:
+            qs = qs.filter(goal__course_id=course)
+        return qs
+
+
+class GoalContentMappingViewSet(viewsets.ModelViewSet):
+    queryset = GoalContentMapping.objects.all().order_by("-id")
+    serializer_class = GoalContentMappingSerializer
 
     def get_queryset(self):
         qs = super().get_queryset()

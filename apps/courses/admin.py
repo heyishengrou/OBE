@@ -1,6 +1,6 @@
-from django.contrib import admin
+﻿from django.contrib import admin
 
-from .models import Assessment, Course, CourseGoal, Mapping
+from .models import Assessment, Course, CourseGoal, GoalContentMapping, Mapping, TeachingContent
 
 
 @admin.register(Course)
@@ -10,7 +10,12 @@ class CourseAdmin(admin.ModelAdmin):
 
 @admin.register(CourseGoal)
 class CourseGoalAdmin(admin.ModelAdmin):
-    list_display = ("course", "code", "name", "threshold_override")
+    list_display = ("course", "code", "name", "goal_type", "parent", "threshold_override")
+
+
+@admin.register(TeachingContent)
+class TeachingContentAdmin(admin.ModelAdmin):
+    list_display = ("course", "title")
 
 
 @admin.register(Assessment)
@@ -22,4 +27,7 @@ class AssessmentAdmin(admin.ModelAdmin):
 class MappingAdmin(admin.ModelAdmin):
     list_display = ("goal", "assessment", "weight")
 
-# Register your models here.
+
+@admin.register(GoalContentMapping)
+class GoalContentMappingAdmin(admin.ModelAdmin):
+    list_display = ("goal", "content")

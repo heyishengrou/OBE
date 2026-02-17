@@ -1,4 +1,4 @@
-from django.conf import settings
+﻿from django.conf import settings
 from django.db import models
 
 
@@ -18,9 +18,24 @@ class Course(models.Model):
 
 
 class CourseGoal(models.Model):
+    GOAL_CORE = "core"
+    GOAL_SUPPORT = "support"
+    GOAL_CHOICES = [
+        (GOAL_CORE, "核心目标"),
+        (GOAL_SUPPORT, "支撑目标"),
+    ]
+
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="goals")
     code = models.CharField(max_length=20)
     name = models.CharField(max_length=200)
+    goal_type = models.CharField(max_length=20, choices=GOAL_CHOICES, default=GOAL_CORE)
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="sub_goals",
+    )
     threshold_override = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
@@ -28,6 +43,18 @@ class CourseGoal(models.Model):
 
     def __str__(self) -> str:
         return f"{self.course.name}-{self.code}"
+
+
+class TeachingContent(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="contents")
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        unique_together = ("course", "title")
+
+    def __str__(self) -> str:
+        return f"{self.course.name}-{self.title}"
 
 
 class Assessment(models.Model):
@@ -50,6 +77,17 @@ class Assessment(models.Model):
         return f"{self.course.name}-{self.name}"
 
 
+class GoalContentMapping(models.Model):
+    goal = models.ForeignKey(CourseGoal, on_delete=models.CASCADE, related_name="content_mappings")
+    content = models.ForeignKey(TeachingContent, on_delete=models.CASCADE, related_name="goal_mappings")
+
+    class Meta:
+        unique_together = ("goal", "content")
+
+    def __str__(self) -> str:
+        return f"{self.goal.code}-{self.content.title}"
+
+
 class Mapping(models.Model):
     goal = models.ForeignKey(CourseGoal, on_delete=models.CASCADE, related_name="mappings")
     assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="mappings")
@@ -60,5 +98,3 @@ class Mapping(models.Model):
 
     def __str__(self) -> str:
         return f"{self.goal.code}-{self.assessment.name} ({self.weight}%)"
-
-# Create your models here.

@@ -1,6 +1,6 @@
-from django import forms
+﻿from django import forms
 
-from .models import Assessment, Course, CourseGoal, Mapping
+from .models import Assessment, Course, CourseGoal, GoalContentMapping, Mapping, TeachingContent
 
 
 class CourseForm(forms.ModelForm):
@@ -12,7 +12,13 @@ class CourseForm(forms.ModelForm):
 class CourseGoalForm(forms.ModelForm):
     class Meta:
         model = CourseGoal
-        fields = ["code", "name", "threshold_override"]
+        fields = ["code", "name", "goal_type", "parent", "threshold_override"]
+
+
+class TeachingContentForm(forms.ModelForm):
+    class Meta:
+        model = TeachingContent
+        fields = ["title", "description"]
 
 
 class AssessmentForm(forms.ModelForm):
@@ -25,3 +31,9 @@ class MappingForm(forms.ModelForm):
     class Meta:
         model = Mapping
         fields = ["goal", "assessment", "weight"]
+
+
+class GoalContentMappingForm(forms.ModelForm):
+    class Meta:
+        model = GoalContentMapping
+        fields = ["goal", "content"]
